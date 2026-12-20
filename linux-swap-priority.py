@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Rank Linux swap devices by utilization and show activation priorities"""
 import sys
+
+if sys.argv[1:] in (["-h"], ["--help"]):
+    print("Usage: python3 linux-swap-priority.py < /proc/swaps")
+    print(__doc__)
+    print('Run python3 linux-swap-priority.py < /proc/swaps. With empty input the command reports no devices. Compare multiple swap partitions or zram devices.')
+    print('Example: python3 linux-swap-priority.py < example.txt')
+    sys.exit(0)
+
 devices = []
 for line in sys.stdin:
     row = line.split()
