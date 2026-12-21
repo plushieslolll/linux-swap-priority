@@ -27,6 +27,25 @@ class Cases(unittest.TestCase):
                 self.assertIn("Example:", result.stdout)
                 self.assertEqual(result.stderr, "")
 
+    def test_input_boundaries(self):
+        result = subprocess.run(
+            [sys.executable, SCRIPT, *[]], input='/swap file 200 220 -2',
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertTrue(result.stderr.strip())
+        self.assertEqual(result.stdout.strip(), '')
+        result = subprocess.run(
+            [sys.executable, SCRIPT, *[]], input='truncated row',
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertTrue(result.stderr.strip())
+        self.assertEqual(result.stdout.strip(), '')
+        self.check([], '/swap file 200 200 -2', '100.0% /swap priority=-2')
+
     def test_examples(self):
         self.check([], '/swap file 200 40 -2', '20.0% /swap priority=-2')
         self.check([], '', 'No active swap devices found')

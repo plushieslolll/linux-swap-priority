@@ -10,13 +10,19 @@ if sys.argv[1:] in (["-h"], ["--help"]):
     sys.exit(0)
 
 devices = []
-for line in sys.stdin:
+for number, line in enumerate(sys.stdin, 1):
     row = line.split()
-    if len(row)!=5 or row[0]=='Filename':
+    if not row or row[0] == 'Filename':
         continue
-    path, kind, size, used, priority = row
-    if int(size)>0:
-        devices.append((int(used)/int(size),path,priority))
+    try:
+        path, kind, size, used, priority = row
+        size, used, priority = int(size), int(used), int(priority)
+    except ValueError:
+        sys.exit(f'Invalid swap entry on line {number}')
+    if not 0 <= used <= size:
+        sys.exit(f'Invalid swap usage on line {number}')
+    if size:
+        devices.append((used / size, path, priority))
 if not devices:
     print('No active swap devices found')
 for ratio,path,priority in sorted(devices,reverse=True):
