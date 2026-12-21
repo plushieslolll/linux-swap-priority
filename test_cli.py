@@ -1,3 +1,4 @@
+import json
 import pathlib
 import subprocess
 import sys
@@ -45,6 +46,17 @@ class Cases(unittest.TestCase):
         self.assertTrue(result.stderr.strip())
         self.assertEqual(result.stdout.strip(), '')
         self.check([], '/swap file 200 200 -2', '100.0% /swap priority=-2')
+
+    def test_json_lines(self):
+        args = ['--jsonl']
+        result = subprocess.run(
+            [sys.executable, SCRIPT, *args], input='/swap file 20 5 -2',
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        expected = [{'path': '/swap', 'used_fraction': 0.25, 'priority': -2}]
+        self.assertEqual(rows, expected)
 
     def test_examples(self):
         self.check([], '/swap file 200 40 -2', '20.0% /swap priority=-2')
